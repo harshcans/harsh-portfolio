@@ -25,12 +25,6 @@ A high-performance, single-file portfolio with advanced animations, interactive 
 - 🧰 Tech Stack Matrix
 - ⌨️ Command Palette (Ctrl+K)
 
-## 🚀 Deploy
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/harshcans/harshcans-portfolio)
-
-## 🛠 Tech
-
 Built with vanilla HTML, CSS, and JavaScript — no build step, no dependencies, no bloat.
 
 ## 📄 License
