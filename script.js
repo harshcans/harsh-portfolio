@@ -1470,13 +1470,13 @@
     pointerActive = false;
   });
 
-  // Balanced obsidian-black + primary champagne & muted dark undertone waves
+  // Reduced-intensity vibrant colour waves + primary champagne over deep black
   const waves = [
-    { homeX: 0.18, homeY: 0.22, r: 0.34, rgb: '200, 184, 154', alpha: 0.13, fx: 0.008, fy: 0.006, px: 0.4, py: 1.2, attract: 0.72, orbitR: 0.06, orbitSpeed: 0.011 },
-    { homeX: 0.78, homeY: 0.34, r: 0.32, rgb: '76, 62, 128',   alpha: 0.16, fx: 0.007, fy: 0.009, px: 2.1, py: 0.5, attract: 0.58, orbitR: 0.08, orbitSpeed: -0.009 },
-    { homeX: 0.46, homeY: 0.76, r: 0.34, rgb: '38, 88, 92',    alpha: 0.14, fx: 0.006, fy: 0.008, px: 3.8, py: 2.4, attract: 0.50, orbitR: 0.09, orbitSpeed: 0.008 },
-    { homeX: 0.82, homeY: 0.72, r: 0.28, rgb: '92, 78, 148',   alpha: 0.12, fx: 0.009, fy: 0.005, px: 1.3, py: 4.1, attract: 0.42, orbitR: 0.10, orbitSpeed: -0.007 },
-    { homeX: 0.50, homeY: 0.45, r: 0.20, rgb: '200, 184, 154', alpha: 0.16, fx: 0.010, fy: 0.011, px: 0.9, py: 3.3, attract: 0.94, orbitR: 0.015, orbitSpeed: 0.015 }
+    { homeX: 0.18, homeY: 0.22, r: 0.34, rgb: '109, 40, 217',  alpha: 0.21, fx: 0.008, fy: 0.006, px: 0.4, py: 1.2, attract: 0.72, orbitR: 0.06, orbitSpeed: 0.011 },
+    { homeX: 0.78, homeY: 0.34, r: 0.31, rgb: '13, 148, 136',  alpha: 0.17, fx: 0.007, fy: 0.009, px: 2.1, py: 0.5, attract: 0.60, orbitR: 0.08, orbitSpeed: -0.009 },
+    { homeX: 0.46, homeY: 0.76, r: 0.34, rgb: '29, 78, 216',   alpha: 0.19, fx: 0.006, fy: 0.008, px: 3.8, py: 2.4, attract: 0.52, orbitR: 0.09, orbitSpeed: 0.008 },
+    { homeX: 0.82, homeY: 0.72, r: 0.28, rgb: '139, 92, 246',  alpha: 0.16, fx: 0.009, fy: 0.005, px: 1.3, py: 4.1, attract: 0.44, orbitR: 0.10, orbitSpeed: -0.007 },
+    { homeX: 0.50, homeY: 0.45, r: 0.21, rgb: '200, 184, 154', alpha: 0.14, fx: 0.010, fy: 0.011, px: 0.9, py: 3.3, attract: 0.92, orbitR: 0.015, orbitSpeed: 0.015 }
   ];
 
   let t = 0;
@@ -1567,10 +1567,10 @@
       const ry = rp.y * H;
       const rad = rp.r * maxDim;
       const ringGrad = ctx.createRadialGradient(rx, ry, rad * 0.55, rx, ry, rad);
-      ringGrad.addColorStop(0, 'rgba(200, 184, 154, 0)');
-      ringGrad.addColorStop(0.72, 'rgba(200, 184, 154, ' + (rp.alpha * 0.55).toFixed(3) + ')');
-      ringGrad.addColorStop(0.88, 'rgba(92, 78, 148, ' + (rp.alpha * 0.35).toFixed(3) + ')');
-      ringGrad.addColorStop(1, 'rgba(200, 184, 154, 0)');
+      ringGrad.addColorStop(0, 'rgba(109, 40, 217, 0)');
+      ringGrad.addColorStop(0.72, 'rgba(13, 148, 136, ' + (rp.alpha * 0.60).toFixed(3) + ')');
+      ringGrad.addColorStop(0.88, 'rgba(167, 139, 250, ' + (rp.alpha * 0.48).toFixed(3) + ')');
+      ringGrad.addColorStop(1, 'rgba(13, 148, 136, 0)');
 
       ctx.fillStyle = ringGrad;
       ctx.beginPath();
