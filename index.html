@@ -600,12 +600,6 @@ export default Home;</pre></div>
         <div class="pj-pin">
           <div class="section-header">
             <div class="pj-header-row">
-              <div class="pj-filters" role="tablist" aria-label="Filter projects by category">
-                <button type="button" class="pj-filter-btn active" data-filter="all">All (05)</button>
-                <button type="button" class="pj-filter-btn" data-filter="fullstack">Full-Stack</button>
-                <button type="button" class="pj-filter-btn" data-filter="frontend">Frontend / OCR</button>
-                <button type="button" class="pj-filter-btn" data-filter="api">API &amp; Cloud</button>
-              </div>
               <div class="pj-header-title-box">
                 <h2 class="section-title">Project <em>Showroom</em></h2>
               </div>
@@ -613,8 +607,14 @@ export default Home;</pre></div>
           </div>
 
           <div class="pj">
-            <!-- Left Column: Single Active Project Spotlight (other project names are hidden!) -->
+            <!-- Left Column: Filter bar + Single Active Project Spotlight (other project names are hidden!) -->
             <div class="pj-left-col">
+              <div class="pj-filters" role="tablist" aria-label="Filter projects by category">
+                <button type="button" class="pj-filter-btn active" data-filter="all">All (05)</button>
+                <button type="button" class="pj-filter-btn" data-filter="fullstack">Full-Stack</button>
+                <button type="button" class="pj-filter-btn" data-filter="frontend">Frontend / OCR</button>
+                <button type="button" class="pj-filter-btn" data-filter="api">API &amp; Cloud</button>
+              </div>
               <div class="pj-spotlight" id="pj-spotlight-card">
                 <div class="pj-active-counter">
                   <span class="pj-num-glow" id="pj-spot-num">01</span>
@@ -656,6 +656,14 @@ export default Home;</pre></div>
                 <div class="pj-scroll-hint">
                   <i></i><span>Scroll down or use buttons to navigate projects</span>
                 </div>
+              </div>
+
+              <!-- Progress Bar & Scroll Cue -->
+              <div class="pj-prog">
+                <div class="pj-rail"><i class="pj-fill"></i></div>
+                <p class="pj-meta"><b class="pj-cnt">01</b> / 05</p>
+                <p class="pj-more"><i></i><span>Scroll for Next</span></p>
+                <a class="pj-end" href="https://github.com/harshcans?tab=repositories" target="_blank" rel="noopener">All repositories →</a>
               </div>
             </div>
 
@@ -1175,21 +1183,8 @@ curl http://localhost:8000/api/v1/events?category=hackathon</code>
                     <a href="https://github.com/harshcans/chat-application" target="_blank" rel="noopener" class="pj-btn-code">GitHub Repo ↗</a>
                   </div>
                 </div>
-
-                <!-- Companion Illustration -->
-                <div class="pj-boywrap" id="pj-boy-wrap">
-                  <canvas id="pj-boy" class="pj-boy" role="img" aria-label="Illustration of Harsh holding a laptop"></canvas>
-                </div>
               </div>
             </div>
-          </div>
-
-          <!-- Bottom Progress Bar & Navigation -->
-          <div class="pj-prog">
-            <div class="pj-rail"><i class="pj-fill"></i></div>
-            <p class="pj-meta"><b class="pj-cnt">01</b> / 05</p>
-            <p class="pj-more"><i></i><span>Scroll for Next</span></p>
-            <a class="pj-end" href="https://github.com/harshcans?tab=repositories" target="_blank" rel="noopener">All repositories →</a>
           </div>
         </div>
       </div>
