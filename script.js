@@ -917,24 +917,6 @@
     });
   });
 
-  // Architecture Sub-Tabs (Folder Structure vs How to Use)
-  sec.addEventListener('click', function (e) {
-    var subBtn = e.target.closest('.pj-arch-tab-btn');
-    if (!subBtn) return;
-    var container = subBtn.closest('.pj-arch-container');
-    if (!container) return;
-    var targetSub = subBtn.getAttribute('data-sub');
-    var buttons = [].slice.call(container.querySelectorAll('.pj-arch-tab-btn'));
-    var subPanes = [].slice.call(container.querySelectorAll('.pj-arch-view-pane'));
-    
-    buttons.forEach(function (b) { b.classList.remove('active'); });
-    subBtn.classList.add('active');
-    
-    subPanes.forEach(function (sp) {
-      sp.classList.toggle('active', sp.getAttribute('data-subpane') === targetSub);
-    });
-  });
-
   // Category Filtering
   filterBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
