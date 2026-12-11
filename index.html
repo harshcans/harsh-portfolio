@@ -10,17 +10,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=20261210c" />
+  <link rel="stylesheet" href="style.css?v=20261211" />
 </head>
 
 <body>
-  <!-- Gradient mesh background orbs -->
+  <!-- Unified site-wide animated background layers (waves + orbs + mesh + orbits + stardust) -->
   <canvas id="gradient-canvas" aria-hidden="true"></canvas>
   <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
   <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
   <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
   <div class="bg-orb bg-orb-4" aria-hidden="true"></div>
   <div class="bg-mesh" aria-hidden="true"></div>
+  <div class="global-bg-orbits" aria-hidden="true">
+    <div class="ab-orbit ab-orbit-a"></div>
+    <div class="ab-orbit ab-orbit-b"></div>
+    <div class="ab-orbit ab-orbit-c"></div>
+  </div>
+  <canvas id="global-sparks" class="ab-sparks" aria-hidden="true"></canvas>
 
   <!-- ===================================================================== -->
   <!-- 1. 4-STAGE INTRO OVERLAY (4.2s):                                      -->
@@ -573,20 +579,46 @@ export default Home;</pre></div>
     <!-- =================================================================== -->
     <!-- SECTION 00 // INTRO (SECOND PAGE, RIGHT AFTER THE HOMEPAGE)        -->
     <!-- =================================================================== -->
-    <section id="about" class="ab-sec hairline-b" aria-labelledby="ab-title">
-      <div class="ab-bg" aria-hidden="true"><i class="ab-grid"></i><i class="ab-glow"></i></div>
-      <div class="ab-wrap">
-        <div class="ab-left">
-          <h2 id="ab-title" class="ab-title" aria-label="Hi, I’m Harsh. I build things that feel alive.">
-            <span class="ab-line" data-t="Hi, I’m Harsh." aria-hidden="true">Hi, I’m Harsh.</span>
-            <span class="ab-line ab-serif" data-t="I build things that feel alive." aria-hidden="true">I build things that feel alive.</span>
-          </h2>
-          <p class="ab-lead ab-rv" style="--d: .9s">Full-stack developer. I build fast, secure web apps and ship them.</p>
-        </div>
-        <div class="ab-right">
-          <div class="ab-stage">
-            <i class="ab-floor" aria-hidden="true"></i>
-            <div class="ab-boywrap"><canvas id="ab-boy" class="ab-boy" role="img" aria-label="Animated cartoon portrait of Harsh Singh walking in and turning to face you"></canvas></div>
+    <section id="about" class="ab-sec ab-track" aria-labelledby="ab-title">
+      <div class="ab-pin">
+        <div class="ab-wrap">
+          <div class="ab-left">
+            <h2 id="ab-title" class="ab-title" aria-label="Hi, I’m Harsh. I build things that feel alive.">
+              <span class="ab-line" data-t="Hi, I’m Harsh." aria-hidden="true">Hi, I’m Harsh.</span>
+              <span class="ab-line ab-serif" data-t="I build things that feel alive." aria-hidden="true">I build things that feel alive.</span>
+            </h2>
+            <p class="ab-lead ab-rv" style="--d: .38s">Full-stack developer. I build fast, secure web apps and ship them.</p>
+          </div>
+
+          <div class="ab-right">
+            <div class="ab-stage">
+              <div class="ab-halo" aria-hidden="true"></div>
+              <i class="ab-floor" aria-hidden="true"></i>
+
+              <div class="ab-card-perspective">
+                <div class="ab-card" id="ab-manifest-card">
+                  <div class="ab-card-glow" aria-hidden="true"></div>
+                  <div class="ab-card-scan" aria-hidden="true"></div>
+                  <div class="ab-card-bar">
+                    <span class="ab-card-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="ab-card-file">harsh.config.js</span>
+                    <span class="ab-card-live" aria-hidden="true"></span>
+                  </div>
+                  <pre class="ab-code" id="ab-code" aria-label="harsh.config.js module">export default {
+  name: "Harsh Singh",
+  handle: "@harshcans",
+  role: "Full-Stack Developer",
+  focus: ["Real-Time Systems", "Motion UI"],
+  stack: ["React", "Next.js", "Node.js", "Socket.IO"],
+  shipped: true,
+};</pre>
+                </div>
+              </div>
+
+              <div class="ab-boywrap">
+                <canvas id="ab-boy" class="ab-boy" role="img" aria-label="Animated cartoon portrait of Harsh Singh walking in and turning to face you"></canvas>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1312,6 +1344,6 @@ export default Home;</pre></div>
     <button type="button" id="dock-k" class="dock-k" aria-label="Open command menu"><svg viewBox="0 0 24 24"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg><span>Command</span><kbd id="dock-k-key">Ctrl K</kbd></button>
   </nav>
 
-  <script src="script.js?v=20261210b" defer></script>
+  <script src="script.js?v=20261211" defer></script>
 </body>
 </html>
