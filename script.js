@@ -481,6 +481,7 @@
   nextBtn.addEventListener('click', function () { pi = (pi + 1) % P.length; step = 0; nextT = 0; ui(); if (!playing) play(); });
   vol.addEventListener('input', function () { level = vol.value / 100; apply(); });
   function gesture(e) {
+    if (window.innerWidth <= 680) return;
     if (root.contains(e.target)) return;
     removeEventListener('click', gesture, true); removeEventListener('keydown', gesture, true); removeEventListener('touchend', gesture, true);
     if (armed && !off) play();
@@ -545,21 +546,94 @@
   setTimeout(tick, 3400);
 })();
 
-/* Floating dock: smooth-scroll links with the current section highlighted */
+/* Floating dock: smooth-scroll links + mobile drop-up menu with current section highlighted */
 (function () {
   var dock = document.getElementById('dock'), links = dock.querySelectorAll('.dock-i');
-  var T = { work: document.getElementById('work'), stack: document.getElementById('stack'), lab: document.getElementById('lab'), contact: document.getElementById('contact') };
-  function go(k) { if (k === 'top') window.scrollTo({ top: 0, behavior: 'smooth' }); else if (T[k]) T[k].scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  links.forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); go(a.getAttribute('data-t')); }); });
+  var dropBtn = document.getElementById('dock-drop-btn'),
+      dropMenu = document.getElementById('dock-dropup'),
+      dropLabel = document.getElementById('dock-drop-label'),
+      dropItems = dock.querySelectorAll('.dock-drop-item');
+  var T = {
+    about: document.getElementById('about'),
+    work: document.getElementById('work'),
+    stack: document.getElementById('stack'),
+    lab: document.getElementById('lab'),
+    contact: document.getElementById('contact')
+  };
+  var LABELS = { top: 'Home', about: 'Intro', work: 'Projects', stack: 'Stack', lab: 'Lab', contact: 'Contact' };
+
+  function setDropOpen(open) {
+    if (!dropMenu || !dropBtn) return;
+    dropMenu.hidden = !open;
+    dropBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  function go(k) {
+    if (k === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+    else if (T[k]) T[k].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  links.forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); go(a.getAttribute('data-t')); });
+  });
+
+  dropItems.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      setDropOpen(false);
+      go(a.getAttribute('data-t'));
+    });
+  });
+
+  if (dropBtn && dropMenu) {
+    dropBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setDropOpen(dropMenu.hidden);
+    });
+    document.addEventListener('click', function (e) {
+      if (!dropMenu.hidden && !dock.contains(e.target)) setDropOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !dropMenu.hidden) setDropOpen(false);
+    });
+  }
+
   var dk = document.getElementById('dock-k'), ck = document.getElementById('cmdk-key');
   if (ck) document.getElementById('dock-k-key').textContent = ck.textContent;
-  dk.addEventListener('click', function () { var o = document.getElementById('cmdk-open'); if (o) o.click(); });
+  dk.addEventListener('click', function () {
+    setDropOpen(false);
+    var o = document.getElementById('cmdk-open');
+    if (o) o.click();
+  });
+
   function upd() {
-    var y = innerHeight * 0.4, act = 'top';
-    ['work', 'stack', 'lab', 'contact'].forEach(function (k) { if (T[k] && T[k].getBoundingClientRect().top <= y) act = k; });
-    links.forEach(function (a) { var on = a.getAttribute('data-t') === act; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    var y = innerHeight * 0.4, deskAct = 'top', mobAct = 'top';
+    ['work', 'stack', 'lab', 'contact'].forEach(function (k) {
+      if (T[k] && T[k].getBoundingClientRect().top <= y) deskAct = k;
+    });
+    ['about', 'work', 'stack', 'lab', 'contact'].forEach(function (k) {
+      if (T[k] && T[k].getBoundingClientRect().top <= y) mobAct = k;
+    });
+    links.forEach(function (a) {
+      var on = a.getAttribute('data-t') === deskAct;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+    dropItems.forEach(function (a) {
+      var on = a.getAttribute('data-t') === mobAct;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+    if (dropLabel) dropLabel.textContent = LABELS[mobAct] || 'Menu';
   }
-  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', function () {
+    if (window.innerWidth > 680) setDropOpen(false);
+    upd();
+  });
+  upd();
 })();
 
 /* Hover effect on the big name: letters lift and lean toward the cursor, glow, and the outline fills; the cursor becomes a star ring */
