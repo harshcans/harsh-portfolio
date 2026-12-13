@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=20261211" />
+  <link rel="stylesheet" href="style.css?v=20261213" />
 </head>
 
 <body>
@@ -1335,6 +1335,21 @@ export default Home;</pre></div>
 
   <!-- FLOATING DOCK -->
   <nav id="dock" class="dock" aria-label="Quick navigation">
+    <!-- Mobile-only drop-up navigation drawer (opens above the dock) -->
+    <div id="dock-dropup" class="dock-dropup" hidden role="menu" aria-label="Page sections">
+      <a href="#top" class="dock-drop-item" data-t="top" role="menuitem"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span><small>01</small></a>
+      <a href="#about" class="dock-drop-item" data-t="about" role="menuitem"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Intro</span><small>02</small></a>
+      <a href="#work" class="dock-drop-item" data-t="work" role="menuitem"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Projects</span><small>03</small></a>
+      <a href="#stack" class="dock-drop-item" data-t="stack" role="menuitem"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span>Stack</span><small>04</small></a>
+      <a href="#lab" class="dock-drop-item" data-t="lab" role="menuitem"><svg viewBox="0 0 24 24"><path d="M10 2v7.31L4.69 18.2A2 2 0 0 0 6.4 21h11.2a2 2 0 0 0 1.71-2.8L14 9.31V2"/></svg><span>Lab</span><small>05</small></a>
+      <a href="#contact" class="dock-drop-item" data-t="contact" role="menuitem"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Contact</span><small>06</small></a>
+    </div>
+    <button type="button" id="dock-drop-btn" class="dock-drop-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="dock-dropup">
+      <svg class="dock-drop-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span id="dock-drop-label">Menu</span>
+      <svg class="dock-drop-chev" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
     <a href="#top" class="dock-i" data-t="top" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
     <a href="#work" class="dock-i" data-t="work" aria-label="Projects"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Projects</span></a>
     <a href="#stack" class="dock-i" data-t="stack" aria-label="Tech Stack"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span>Stack</span></a>
@@ -1344,6 +1359,6 @@ export default Home;</pre></div>
     <button type="button" id="dock-k" class="dock-k" aria-label="Open command menu"><svg viewBox="0 0 24 24"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg><span>Command</span><kbd id="dock-k-key">Ctrl K</kbd></button>
   </nav>
 
-  <script src="script.js?v=20261211" defer></script>
+  <script src="script.js?v=20261213" defer></script>
 </body>
 </html>
