@@ -1320,17 +1320,11 @@ html { scrollbar-width: thin; scrollbar-color: #3a372f #08080a; }
 .dock-i svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .dock-i:hover { color: var(--text-ivory); background: rgba(200,184,154,.1); }
 .dock-i.on { color: var(--bg-obsidian); background: var(--accent-champagne); }
-@media (max-width: 640px) {
-  .music { gap: 0; left: 12px; bottom: 14px; }
-  .music-txt, .music-mini, .music-vol { display: none; }
-  .dock { bottom: 14px; }
-  .dock-i span { display: none; }
-  .dock-i { padding: 10px 12px; }
-}
+.dock-drop-btn, .dock-dropup { display: none; }
+.dock-dropup[hidden] { display: none !important; }
 
-/* role text: bottom right of the hero */
+/* role text: bottom right of the hero (desktop preserved) */
 .hero-role { left: auto; right: 32px; top: auto; bottom: 28px; max-width: min(46vw, 420px); justify-content: flex-end; text-align: right; }
-@media (max-width: 640px) { .hero-role { right: 16px; bottom: 78px; max-width: 62%; } }
 
 /* command button inside the dock (the top-right pill is hidden; it still drives the menu) */
 .cmdk-pill { display: none; }
@@ -1342,7 +1336,169 @@ html { scrollbar-width: thin; scrollbar-color: #3a372f #08080a; }
 @keyframes kGlow { 50% { box-shadow: 0 0 0 1px rgba(255,255,255,.18) inset, 0 8px 34px -4px rgba(200,184,154,.95); } }
 @media (prefers-reduced-motion: reduce) { .dock-k { animation: none; } }
 @media (max-width: 1500px) { .hero-role { bottom: 92px; } }
-@media (max-width: 640px) { .dock-k span, .dock-k kbd { display: none; } .dock-k { padding: 10px 12px; } .dock-sep { margin: 6px 2px; } }
+
+/* Mobile-only layout: hide music, center role above tab, 2-button dock + drop-up menu */
+@media (max-width: 680px) {
+  .music, #music { display: none !important; }
+
+  .hero-role {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: 84px;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 90vw;
+    justify-content: center;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    background: rgba(12, 13, 18, 0.48);
+    border: 1px solid rgba(200, 184, 154, 0.16);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .dock {
+    bottom: 16px;
+    left: 50%;
+    width: min(328px, calc(100vw - 28px));
+    padding: 6px;
+    gap: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(150deg, rgba(22, 23, 31, 0.92), rgba(10, 11, 16, 0.95));
+    border: 1px solid rgba(200, 184, 154, 0.28);
+    box-shadow: 0 22px 50px -12px rgba(0, 0, 0, 0.94), 0 0 32px -12px rgba(200, 184, 154, 0.28);
+    align-items: center;
+  }
+
+  .dock-i { display: none; }
+
+  .dock-drop-btn {
+    flex: 1;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-ivory);
+    font: 600 11px var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+  }
+  .dock-drop-btn svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dock-drop-chev {
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    color: var(--accent-champagne);
+  }
+  .dock-drop-btn[aria-expanded="true"] {
+    background: rgba(200, 184, 154, 0.16);
+    border-color: rgba(200, 184, 154, 0.45);
+    color: var(--accent-champagne);
+  }
+  .dock-drop-btn[aria-expanded="true"] .dock-drop-chev {
+    transform: rotate(180deg);
+  }
+  .dock-drop-btn:active,
+  .dock-k:active {
+    transform: scale(0.96);
+  }
+
+  .dock-sep {
+    height: 22px;
+    margin: 0 2px;
+    background: rgba(200, 184, 154, 0.2);
+  }
+
+  .dock-k {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    padding: 11px 14px;
+    gap: 7px;
+  }
+  .dock-k span { display: inline; }
+  .dock-k kbd { display: none; }
+
+  .dock-dropup {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 12px);
+    padding: 8px;
+    border-radius: 22px;
+    background: linear-gradient(165deg, rgba(20, 21, 29, 0.96), rgba(9, 10, 15, 0.98));
+    border: 1px solid rgba(200, 184, 154, 0.28);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 28px 64px -14px rgba(0, 0, 0, 0.96), 0 0 42px -18px rgba(200, 184, 154, 0.28);
+    transform-origin: bottom center;
+    animation: dockDropIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes dockDropIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .dock-drop-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    color: #cbc8d4;
+    text-decoration: none;
+    font: 500 11.5px var(--font-mono);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .dock-drop-item svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dock-drop-item small {
+    margin-left: auto;
+    font-size: 10px;
+    opacity: 0.5;
+  }
+  .dock-drop-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-ivory);
+  }
+  .dock-drop-item.on {
+    background: linear-gradient(90deg, rgba(200, 184, 154, 0.2), rgba(200, 184, 154, 0.06));
+    border-color: rgba(200, 184, 154, 0.3);
+    color: var(--accent-champagne);
+  }
+}
 
 /* hover effect on the big name */
 .hero-giant-word.split { background: none; animation: none; }
