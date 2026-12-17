@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=20261213" />
+  <link rel="stylesheet" href="style.css?v=20261217c" />
 </head>
 
 <body>
@@ -561,50 +561,36 @@ export default Home;</pre></div>
 
       <p id="hero-role" class="hero-role" aria-label="Full-stack developer, frontend developer, backend developer"><span class="role-pre">//</span><span id="hero-role-text">Full-Stack Developer</span><span class="role-caret" aria-hidden="true"></span></p>
 
-      <!-- IN FRONT & LOWER THAN TEXT (TOP 62%): Frameless 3D Sideways-to-Straight Cutout Portrait -->
+      <!-- IN FRONT & LOWER THAN TEXT (TOP 62% -> MOVES TO RIGHT ON INTRO): Frameless 3D Cutout Portrait -->
       <div id="hero-portrait-rig" class="hero-portrait-3d-rig">
         <div class="portrait-halo-glow" aria-hidden="true"></div>
 
         <div class="boy-stage"><canvas id="boy-canvas" role="img" aria-label="Animated cartoon portrait of Harsh Singh turning to face you"></canvas></div>
       </div>
 
-    </div>
-  </section>
+      <!-- INTRO LAYER (SLIDES IN FROM LEFT WHILE PORTRAIT GLIDES TO RIGHT) -->
+      <div id="hero-intro-layer" class="hero-intro-layer" aria-hidden="true">
+        <div class="ab-slide-inner">
+          <div class="ab-intro-col">
+            <header class="ab-hero-head">
+              <h2 id="ab-title" class="ab-title" aria-label="Hi, I’m Harsh. I build things that feel alive.">
+                <span class="ab-line" data-t="Hi, I’m Harsh." aria-hidden="true">Hi, I’m Harsh.</span>
+                <span class="ab-line ab-serif" data-t="I build things that feel alive." aria-hidden="true">I build things that feel alive.</span>
+              </h2>
+            </header>
 
-  <!-- ===================================================================== -->
-  <!-- 3. BELOW THE MINIMAL HERO: FEATURED WORK, TECH STACK & FOOTER         -->
-  <!-- ===================================================================== -->
-  <main id="showroom-content" class="showroom-frame">
+            <p class="ab-lead ab-rv" style="--d: .18s">Full-stack developer. I build fast, secure web apps and ship them.</p>
 
-    <!-- =================================================================== -->
-    <!-- SECTION 00 // INTRO (SECOND PAGE, RIGHT AFTER THE HOMEPAGE)        -->
-    <!-- =================================================================== -->
-    <section id="about" class="ab-sec ab-track" aria-labelledby="ab-title">
-      <div class="ab-pin">
-        <div class="ab-wrap">
-          <div class="ab-left">
-            <h2 id="ab-title" class="ab-title" aria-label="Hi, I’m Harsh. I build things that feel alive.">
-              <span class="ab-line" data-t="Hi, I’m Harsh." aria-hidden="true">Hi, I’m Harsh.</span>
-              <span class="ab-line ab-serif" data-t="I build things that feel alive." aria-hidden="true">I build things that feel alive.</span>
-            </h2>
-            <p class="ab-lead ab-rv" style="--d: .38s">Full-stack developer. I build fast, secure web apps and ship them.</p>
-          </div>
-
-          <div class="ab-right">
-            <div class="ab-stage">
-              <div class="ab-halo" aria-hidden="true"></div>
-              <i class="ab-floor" aria-hidden="true"></i>
-
-              <div class="ab-card-perspective">
-                <div class="ab-card" id="ab-manifest-card">
-                  <div class="ab-card-glow" aria-hidden="true"></div>
-                  <div class="ab-card-scan" aria-hidden="true"></div>
-                  <div class="ab-card-bar">
-                    <span class="ab-card-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span class="ab-card-file">harsh.config.js</span>
-                    <span class="ab-card-live" aria-hidden="true"></span>
-                  </div>
-                  <pre class="ab-code" id="ab-code" aria-label="harsh.config.js module">export default {
+            <div class="ab-card-perspective">
+              <div class="ab-card" id="ab-manifest-card">
+                <div class="ab-card-glow" aria-hidden="true"></div>
+                <div class="ab-card-scan" aria-hidden="true"></div>
+                <div class="ab-card-bar">
+                  <span class="ab-card-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="ab-card-file">harsh.config.js</span>
+                  <span class="ab-card-live" aria-hidden="true"></span>
+                </div>
+                <pre class="ab-code" id="ab-code" aria-label="harsh.config.js module">export default {
   name: "Harsh Singh",
   handle: "@harshcans",
   role: "Full-Stack Developer",
@@ -612,17 +598,30 @@ export default Home;</pre></div>
   stack: ["React", "Next.js", "Node.js", "Socket.IO"],
   shipped: true,
 };</pre>
-                </div>
-              </div>
-
-              <div class="ab-boywrap">
-                <canvas id="ab-boy" class="ab-boy" role="img" aria-label="Animated cartoon portrait of Harsh Singh walking in and turning to face you"></canvas>
               </div>
             </div>
           </div>
+
+          <!-- Horizontal luminous bridge reaching across from Intro content toward Harsh portrait on the right -->
+          <div class="ab-link-bridge" aria-hidden="true">
+            <div class="ab-link-track">
+              <i class="ab-link-beam"></i>
+              <i class="ab-link-pulse"></i>
+            </div>
+            <span class="ab-link-core"></span>
+          </div>
         </div>
       </div>
-    </section>
+
+    </div>
+    <!-- Scroll & navigation anchor for Introduction (#about) inside unified Hero-to-Intro stage -->
+    <div id="about" class="about-scroll-anchor" role="region" aria-labelledby="ab-title"></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. BELOW THE MINIMAL HERO + INTRO: FEATURED WORK, TECH STACK & FOOTER -->
+  <!-- ===================================================================== -->
+  <main id="showroom-content" class="showroom-frame">
 
     <!-- =================================================================== -->
     <!-- SECTION 01 // FEATURED WORK (RIGHT-ALIGNED SHOWROOM + SPOTLIGHT)    -->
@@ -1359,6 +1358,6 @@ export default Home;</pre></div>
     <button type="button" id="dock-k" class="dock-k" aria-label="Open command menu"><svg viewBox="0 0 24 24"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg><span>Command</span><kbd id="dock-k-key">Ctrl K</kbd></button>
   </nav>
 
-  <script src="script.js?v=20261213" defer></script>
+  <script src="script.js?v=20261217c" defer></script>
 </body>
 </html>
