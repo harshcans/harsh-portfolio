@@ -105,10 +105,14 @@
      ------------------------------------------------------------------- */
   var heroTrack = document.getElementById('hero-track');
   var portraitRig = document.getElementById('hero-portrait-rig');
+  var haloGlow = portraitRig ? portraitRig.querySelector('.portrait-halo-glow') : null;
   var rimSheen = document.getElementById('portrait-rim-sheen');
   var wordTop = document.getElementById('hero-word-top');
   var wordBottom = document.getElementById('hero-word-bottom');
+  var techArc = document.getElementById('hero-tech-arc');
   var techNodes = document.querySelectorAll('.tech-float-node');
+  var heroRole = document.getElementById('hero-role');
+  var introLayer = document.getElementById('hero-intro-layer');
 
   function clamp(val, min, max) {
     return Math.max(min, Math.min(max, val));
@@ -126,24 +130,41 @@
     var rawProgress = scrollableDistance > 0 ? (-rect.top / scrollableDistance) : 0;
     var p = clamp(rawProgress, 0, 1);
 
-    // Smooth cubic easing for the sideways-to-straight rotation
-    var eased = easeOutCubic(p);
+    // Phase 1 (0 -> 0.32): Sideways-to-front portrait turn on the Hero stage
+    var turnP = clamp(p / 0.32, 0, 1);
+    var eased = easeOutCubic(turnP);
 
-    // Interpolate 3D angles from sideways (-58deg Y, -3deg Z, 0.94 scale) -> straight (0deg Y, 0deg Z, 1.06 scale)
-    var rotateY = -58 * (1 - eased);
-    var rotateZ = -3 * (1 - eased);
-    var scale = 0.94 + (0.12 * eased);
+    // Phase 2 (0.32 -> 0.64): Swipe HARSH SINGH away, icon moves right, Intro slides in from left
+    var slideP = clamp((p - 0.32) / 0.32, 0, 1);
+    var eSlide = easeOutCubic(slideP);
 
-    portraitRig.style.transform = 'translate3d(-50%, -50%, 0) scale(' + scale.toFixed(3) + ')';
+    // Phase 3 (0.64 -> 1.00): Interactive dwell inside the unified Intro stage
+    var dwellP = clamp((p - 0.64) / 0.36, 0, 1);
+    var eDwell = easeOutCubic(dwellP);
+
+    var isMobile = window.innerWidth <= 960;
+    var shiftX = (isMobile ? 24 : 26) * eSlide;
+    var shiftY = (isMobile ? -33 : -9) * eSlide;
+    var scale = isMobile
+      ? (0.94 + (0.12 * eased) - (0.42 * eSlide))
+      : (0.94 + (0.12 * eased) + (0.04 * eSlide));
+
+    portraitRig.style.transform =
+      'translate3d(calc(-50% + ' + shiftX.toFixed(2) + 'vw), calc(-50% + ' + shiftY.toFixed(2) + 'vh), 0) scale(' + scale.toFixed(3) + ')';
+    portraitRig.style.opacity = '1';
     window.__boyEase = eased;
 
-    // Dynamic drop-shadow on the frameless cutout itself (shifts from side cast to centered glow)
-    var shadowOffsetX = -26 * (1 - eased);
+    if (haloGlow) {
+      haloGlow.style.transform = 'translateZ(-50px) scale(' + (1 + 0.28 * eSlide).toFixed(3) + ')';
+    }
+
+    // Dynamic drop-shadow shifts from side cast -> luminous centered aura -> right-stage spotlight
+    var shadowOffsetX = -26 * (1 - eased) - (10 * eSlide);
     portraitRig.style.filter =
       'drop-shadow(' + shadowOffsetX.toFixed(1) + 'px 30px 42px rgba(0, 0, 0, 0.95)) ' +
-      'drop-shadow(0 0 34px rgba(200, 184, 154, ' + (0.20 + 0.14 * eased).toFixed(2) + '))';
+      'drop-shadow(0 0 36px rgba(200, 184, 154, ' + (0.20 + 0.14 * eased + 0.12 * eSlide).toFixed(2) + '))';
 
-    // Counter-pan the inner photo (20260912_145709.jpg) so your face turns straight into center
+    // Counter-pan inner photo if fallback is active
     if (portraitImg) {
       var imgShiftX = 6 * (1 - eased);
       var imgScale = 1.25 - (0.15 * eased);
@@ -151,12 +172,16 @@
         'scale(' + imgScale.toFixed(3) + ') translateX(' + imgShiftX.toFixed(2) + '%)';
     }
 
-    // Adjust rim sheen as the frameless cutout straightens
     if (rimSheen) {
       rimSheen.style.opacity = (0.95 - 0.3 * eased).toFixed(2);
     }
 
-    // Subtle parallax on the floating tech stack icons above "HARSH SINGH"
+    // Tech stack icons sweep smoothly right/up as HARSH SINGH swipes out
+    if (techArc) {
+      techArc.style.transform =
+        'translate3d(calc(-50% + ' + (26 * eSlide).toFixed(2) + 'vw), ' + (-72 * eSlide).toFixed(1) + 'px, 0) scale(' + (1 - 0.26 * eSlide).toFixed(3) + ')';
+      techArc.style.opacity = clamp(1 - eSlide * 1.35, 0, 1).toFixed(3);
+    }
     if (techNodes && techNodes.length) {
       for (var i = 0; i < techNodes.length; i++) {
         var node = techNodes[i];
@@ -168,12 +193,36 @@
       }
     }
 
-    // Subtle horizontal parallax on the upper "HARSH SINGH" background words
+    // Swipe HARSH left and SINGH right cleanly off-stage
     if (wordTop && wordBottom) {
-      var topShiftX = -32 * (1 - eased);
-      var bottomShiftX = 32 * (1 - eased);
-      wordTop.style.transform = 'translate3d(' + topShiftX.toFixed(1) + 'px, 0, 0)';
-      wordBottom.style.transform = 'translate3d(' + bottomShiftX.toFixed(1) + 'px, 0, 0)';
+      var topBaseX = -32 * (1 - eased);
+      var botBaseX = 32 * (1 - eased);
+      var swipeVw = (72 * eSlide).toFixed(2);
+      var wordAlpha = clamp(1 - eSlide * 1.35, 0, 1).toFixed(3);
+      wordTop.style.transform = 'translate3d(calc(' + topBaseX.toFixed(1) + 'px - ' + swipeVw + 'vw), 0, 0)';
+      wordBottom.style.transform = 'translate3d(calc(' + botBaseX.toFixed(1) + 'px + ' + swipeVw + 'vw), 0, 0)';
+      wordTop.style.opacity = wordAlpha;
+      wordBottom.style.opacity = wordAlpha;
+    }
+
+    if (heroRole) {
+      heroRole.style.opacity = clamp(1 - eSlide * 1.8, 0, 1).toFixed(3);
+    }
+
+    // Slide Introduction page layer in smoothly from the left inside the exact same viewport
+    if (introLayer) {
+      introLayer.style.setProperty('--intro-slide', eSlide.toFixed(4));
+      introLayer.style.setProperty('--intro-dwell', eDwell.toFixed(4));
+      var activeIntro = eSlide > 0.22;
+      if (activeIntro && !introLayer.classList.contains('in')) {
+        introLayer.classList.add('in', 'is-active');
+        introLayer.setAttribute('aria-hidden', 'false');
+        if (window.__introReveal) window.__introReveal(true);
+      } else if (eSlide <= 0.12 && introLayer.classList.contains('in')) {
+        introLayer.classList.remove('in', 'is-active');
+        introLayer.setAttribute('aria-hidden', 'true');
+        if (window.__introReveal) window.__introReveal(false);
+      }
     }
   }
 
@@ -680,13 +729,13 @@
   document.documentElement.addEventListener('pointerleave', function () { px = py = -999; update(); });
 })();
 
-/* Intro page: elastic letter reveal, scroll-driven 3D stage choreography, interactive harsh.config.js typewriter, and stardust canvas */
+/* Intro layer inside Hero sticky stage: character cascade, harsh.config.js typewriter, and interactive card tilt */
 (function () {
-  var sec = document.getElementById('about'); if (!sec) return;
-  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, idx = 0, running = false;
+  var layer = document.getElementById('hero-intro-layer'); if (!layer) return;
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, idx = 0;
 
   /* 1. Split headline lines into kinetic character spans */
-  sec.querySelectorAll('.ab-line').forEach(function (el) {
+  layer.querySelectorAll('.ab-line').forEach(function (el) {
     var raw = el.getAttribute('data-t') || el.textContent || '';
     var words = raw.split(' ');
     el.textContent = '';
@@ -749,49 +798,14 @@
     }, 16);
   }
 
-  /* 3. Scroll-driven 3D stage choreography (matching hero track) */
-  var boyWrap = sec.querySelector('.ab-boywrap');
-  var rafScroll = 0;
-  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-
-  function updateAboutScroll() {
-    rafScroll = 0;
-    var r = sec.getBoundingClientRect();
-    var vh = window.innerHeight || 800;
-    var scrollable = sec.offsetHeight - vh;
-    var p = scrollable > 40
-      ? Math.max(0, Math.min(1, -r.top / scrollable))
-      : Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height)));
-
-    var eased = easeOutCubic(p);
-    sec.style.setProperty('--ab-p', p.toFixed(4));
-    sec.style.setProperty('--ab-ease', eased.toFixed(4));
-
-    if (!rm && boyWrap) {
-      if (window.innerWidth > 1024) {
-        var by = (0.5 - p) * 32;
-        var bs = 0.94 + eased * 0.08;
-        var sx = -24 * (1 - eased);
-        boyWrap.style.transform = 'translate3d(0, ' + by.toFixed(1) + 'px, 0) scale(' + bs.toFixed(4) + ')';
-        boyWrap.style.filter =
-          'drop-shadow(' + sx.toFixed(1) + 'px 28px 44px rgba(0, 0, 0, 0.85)) ' +
-          'drop-shadow(0 0 32px rgba(200, 184, 154, ' + (0.14 + 0.22 * eased).toFixed(2) + '))';
-      } else {
-        boyWrap.style.transform = '';
-        boyWrap.style.filter = '';
-      }
-    }
-  }
-
-  function scheduleAboutScroll() {
-    if (!rafScroll) rafScroll = requestAnimationFrame(updateAboutScroll);
-  }
-
-  /* 4. Interactive 3D mouse tilt + dynamic cursor sheen on harsh.config.js */
+  /* 3. Interactive 3D mouse tilt + dynamic cursor sheen + center conduit pulse boost */
   var card = document.getElementById('ab-manifest-card');
   if (card && !rm) {
+    card.addEventListener('pointerenter', function () {
+      layer.classList.add('card-hover');
+    });
     card.addEventListener('pointermove', function (e) {
-      if (window.innerWidth <= 1024) return;
+      if (window.innerWidth <= 960) return;
       var cr = card.getBoundingClientRect();
       var lx = e.clientX - cr.left;
       var ly = e.clientY - cr.top;
@@ -802,6 +816,7 @@
       card.style.transform = 'rotateY(' + (nx * 11).toFixed(2) + 'deg) rotateX(' + (-ny * 9).toFixed(2) + 'deg) translateY(-8px) scale(1.02)';
     });
     card.addEventListener('pointerleave', function () {
+      layer.classList.remove('card-hover');
       card.style.transform = '';
     });
     card.addEventListener('click', function () {
@@ -809,96 +824,17 @@
     });
   }
 
-  /* 5. Lifecycle observers */
-  if (rm || !('IntersectionObserver' in window)) {
-    sec.classList.add('in');
-    startTypewriter(false);
-    updateAboutScroll();
-    return;
-  }
+  window.__introReveal = function (on) {
+    if (on) startTypewriter(false);
+  };
 
-  function play() {
-    if (running) return;
-    running = true;
-    sec.classList.add('in');
+  if (rm) {
+    layer.style.setProperty('--intro-slide', '1');
+    layer.classList.add('in', 'is-active');
+    startTypewriter(false);
+  } else if (layer.classList.contains('in')) {
     startTypewriter(false);
   }
-  function reset() {
-    running = false;
-    sec.classList.remove('in');
-  }
-  function check() {
-    var r = sec.getBoundingClientRect(), vh = innerHeight;
-    if (!running && r.top < vh * 0.75 && r.bottom > vh * 0.15) play();
-    else if (running && (r.bottom < 0 || r.top > vh)) reset();
-    scheduleAboutScroll();
-  }
-
-  addEventListener('scroll', check, { passive: true });
-  addEventListener('resize', check);
-  check();
-  new IntersectionObserver(check, { threshold: [0, 0.05, 0.1, 0.2, 0.3, 0.4] }).observe(sec);
-})();
-
-/* Intro page illustration: walks in from the right while turning from side view to front, then breathes, blinks, leans toward the cursor and follows it with his eyes. Replays whenever the intro page re-enters view. */
-(function () {
-  var cv = document.getElementById('ab-boy'), sec = document.getElementById('about'), A = window.__boyAssets;
-  if (!cv || !sec || !A) return;
-  var ctx = cv.getContext('2d'), IM = A.IM, EYE = A.EYE, rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fcv = document.createElement('canvas'), fx = fcv.getContext('2d'), tc = { L: document.createElement('canvas'), R: document.createElement('canvas') };
-  var cw = 0, ch = 0, iw = 0, mx = innerWidth / 2, my = innerHeight / 2, px = 0, lean = 0, gzx = 0, gzy = 0, wasIn = false, tIn = 0, nextBlink = 4, blinkT = -9, run = false, raf = 0;
-  function ss(a, b, x) { x = Math.min(Math.max((x - a) / (b - a), 0), 1); return x * x * (3 - 2 * x); }
-  function ready() { return ['front', 'side', 'irisL', 'irisR', 'maskL', 'maskR'].every(function (k) { return IM[k] && IM[k].complete && IM[k].naturalWidth > 0; }); }
-  function size() { var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; var d = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(w * d); cv.height = Math.round(h * d); cw = cv.width; ch = cv.height; iw = Math.round(ch / 2); }
-  window.addEventListener('resize', size); size();
-  window.addEventListener('pointermove', function (e) { px = e.clientX / innerWidth * 2 - 1; mx = e.clientX; my = e.clientY; });
-  function drawEye(k, ox, oy, blink) {
-    var d = EYE[k], kx = iw / 560, ky = ch / 1120, tw = Math.max(1, Math.ceil(d.mw * kx)), th = Math.max(1, Math.ceil(d.mh * ky)), c = tc[k], tx = c.getContext('2d');
-    if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
-    tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, tw, th);
-    tx.drawImage(IM['iris' + k], (d.sx - d.mx + ox) * kx, (d.sy - d.my + oy) * ky, d.ss * kx, d.ss * ky);
-    if (blink > 0.01) {
-      var top = (d.top - d.my) * ky, bot = (d.bot - d.my) * ky, h = bot - top;
-      tx.fillStyle = EYE.skin; tx.fillRect(0, top - 3 * ky, tw, h * 0.6 * blink + 3 * ky); tx.fillRect(0, bot - h * 0.4 * blink, tw, h * 0.4 * blink + 3 * ky);
-      tx.fillStyle = 'rgba(58,30,22,.9)'; tx.fillRect(0, top + h * 0.6 * blink - ky, tw, 2 * ky);
-    }
-    tx.globalCompositeOperation = 'destination-in'; tx.drawImage(IM['mask' + k], 0, 0, tw, th);
-    fx.drawImage(c, d.mx * kx, d.my * ky);
-  }
-  function renderFront(lg, blink) {
-    if (fcv.width !== iw || fcv.height !== ch) { fcv.width = iw; fcv.height = ch; }
-    fx.globalCompositeOperation = 'source-over'; fx.clearRect(0, 0, iw, ch); fx.drawImage(IM.front, 0, 0, iw, ch);
-    drawEye('L', lg * (EYE.L.shx + gzx), lg * (EYE.L.shy + gzy), blink); drawEye('R', lg * (EYE.R.shx + gzx), lg * (EYE.R.shy + gzy), blink);
-    return fcv;
-  }
-  function layer(img, alpha, flip, scaleX) {
-    if (alpha <= 0.003) return;
-    ctx.save(); ctx.globalAlpha = alpha; ctx.scale(scaleX * (flip ? -1 : 1), 1); ctx.drawImage(img, -iw / 2, -ch, iw, ch); ctx.restore();
-  }
-  function frame(now) {
-    if (!ready()) return; if (!cw) size(); if (!cw) return;
-    var inn = sec.classList.contains('in'), t = now / 1000;
-    if (inn && !wasIn) { tIn = t; nextBlink = t + 3.2; blinkT = -9; gzx = gzy = 0; } wasIn = inn;
-    ctx.clearRect(0, 0, cw, ch); if (!inn) return;
-    var u = t - tIn, p = rm ? 1 : Math.min(Math.max((u - 0.25) / 1.7, 0), 1), ep = 1 - Math.pow(1 - p, 3);
-    var th = -90 * (1 - ep), a = Math.abs(th), pa = ss(36, 68, a), fade = rm ? 1 : Math.min(u / 0.5, 1);
-    var bob = rm ? 0 : Math.abs(Math.sin(u * 11)) * (1 - ep) * ch * 0.012, breath = rm ? 0 : Math.sin(t * 1.8) * 0.005;
-    lean += (px * 0.03 * ss(0.8, 1, ep) - lean) * 0.06;
-    var rc = cv.getBoundingClientRect(), hx = rc.left + rc.width / 2 + (((EYE.L.cx + EYE.R.cx) / 2 - 280) / 560) * (rc.height / 2), hy = rc.top + rc.height * (EYE.L.cy / 1120);
-    gzx += (Math.tanh((mx - hx) / (innerWidth * 0.32)) * 6 - gzx) * 0.14; gzy += (Math.tanh((my - hy) / (innerHeight * 0.32)) * 1.8 - gzy) * 0.14;
-    var lg = rm ? 0 : ss(0.85, 1, ep) * (1 - pa);
-    if (!rm && t >= nextBlink) { blinkT = t; nextBlink = t + 2.6 + Math.random() * 3.6; }
-    var bd = t - blinkT, blink = (!rm && bd >= 0 && bd < 0.22) ? Math.sin(Math.PI * bd / 0.22) : 0;
-    ctx.save(); ctx.translate(cw / 2 + (rm ? 0 : (1 - ep) * (cw / 2 + iw / 2)), ch - bob); ctx.scale(1, 1 + breath); if (!rm) ctx.rotate(lean);
-    ctx.globalCompositeOperation = 'lighter';
-    layer(1 - pa > 0.003 ? renderFront(lg, blink * (1 - pa)) : IM.front, (1 - pa) * fade, false, 1 - 0.12 * ss(0, 66, a));
-    layer(IM.side, pa * fade, th < 0, 0.88 + 0.12 * ss(30, 90, a));
-    ctx.restore();
-  }
-  function loop(now) { if (!run) { raf = 0; return; } raf = requestAnimationFrame(loop); frame(now); }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (en) { run = en[0].isIntersecting; if (run && !raf) raf = requestAnimationFrame(loop); }, { threshold: 0.01 }).observe(sec);
-  } else { run = true; raf = requestAnimationFrame(loop); }
 })();
 
 /* Project Showroom: Single Spotlight on Left (other names hidden, revealed on scroll or left/right), Right-aligned header, live simulator and folder structure architecture */
