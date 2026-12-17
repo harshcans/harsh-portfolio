@@ -293,7 +293,7 @@ button {
    ========================================================================== */
 .minimal-hero-scroll-track {
   position: relative;
-  height: 240vh;
+  height: 350vh;
   width: 100%;
   background-color: transparent;
 }
@@ -1511,24 +1511,15 @@ html input[type="text"], html input[type="email"], html textarea { cursor: text 
 html.name-hover, html.name-hover * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Ccircle cx='22' cy='22' r='19' fill='rgba(17,17,21,.6)' stroke='%23C8B89A' stroke-width='1.5'/%3E%3Cpath d='M22 9l3 10 10 3-10 3-3 10-3-10-10-3 10-3z' fill='%23EFECE6'/%3E%3C/svg%3E") 22 22, crosshair !important; }
 
 /* ==========================================================================
-   00 // INTRO  (second page — harsh.config.js + full kinetic scroll stage)
+   00 // INTRO  (unified inside Hero sticky stage: icon moves right, intro slides from left)
    ========================================================================== */
-.ab-sec.ab-track {
-  position: relative;
-  height: 195vh;
-  background: transparent;
-  overflow: visible;
-}
-.ab-pin {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  padding: clamp(54px, 7vh, 84px) clamp(20px, 5vw, 72px);
-  background: transparent;
+.about-scroll-anchor {
+  position: absolute;
+  top: 51%;
+  left: 0;
+  width: 100%;
+  height: 49%;
+  pointer-events: none;
 }
 /* Site-wide unified orbital rings & stardust canvas (matching Intro page across every section) */
 .global-bg-orbits {
@@ -1589,38 +1580,68 @@ html.name-hover, html.name-hover * { cursor: url("data:image/svg+xml,%3Csvg xmln
   to { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
 }
 
-/* Main two-column clean layout */
-.ab-wrap {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1360px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1.02fr 0.98fr;
-  gap: clamp(28px, 4.5vw, 76px);
-  align-items: center;
-}
-.ab-left {
-  will-change: transform;
-  transform: translate3d(0, calc((0.5 - var(--ab-p, 0)) * 38px), 0);
+/* ==========================================================================
+   HERO -> INTRO UNIFIED STAGE: PORTRAIT GLIDES RIGHT, INTRO SLIDES IN LEFT
+   ========================================================================== */
+.minimal-hero-sticky-stage {
+  will-change: transform, opacity;
+  transform-origin: center center;
 }
 
-/* Elastic blur-to-sharp character choreography + letter hover pop */
+.hero-intro-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  padding: clamp(28px, 4.5vw, 68px);
+  pointer-events: none;
+  overflow: hidden;
+}
+.hero-intro-layer.is-active {
+  pointer-events: auto;
+}
+
+.ab-slide-inner {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 3vw, 46px);
+}
+
+.ab-intro-col {
+  width: min(55%, 560px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vh, 20px);
+  will-change: transform, opacity;
+  transform: translate3d(calc((1 - var(--intro-slide, 0)) * -64vw), 0, 0);
+  opacity: var(--intro-slide, 0);
+}
+
+/* Split Headline & Kinetic Characters */
+.ab-hero-head {
+  position: relative;
+  width: 100%;
+}
 .ab-title {
-  margin: 0 0 22px;
-  font: 800 clamp(2.4rem, 5vw, 4.7rem)/1.02 var(--font-display);
+  margin: 0;
+  font: 800 clamp(2.1rem, 4.3vw, 3.85rem)/1.03 var(--font-display);
   letter-spacing: -0.035em;
   color: var(--text-ivory);
 }
-.ab-line { display: block; }
+.ab-line {
+  display: block;
+}
 .ab-serif {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.01em;
   color: var(--accent-champagne);
-  font-size: 1.04em;
+  font-size: 1.05em;
 }
 .ab-wd {
   display: inline-block;
@@ -1636,18 +1657,18 @@ html.name-hover, html.name-hover * { cursor: url("data:image/svg+xml,%3Csvg xmln
   filter: blur(8px);
   transform: translateY(115%) rotate(8deg) scale(0.92);
   transition:
-    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.65s ease,
-    filter 0.7s ease,
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.6s ease,
+    filter 0.65s ease,
     color 0.25s ease;
-  transition-delay: calc(var(--i, 0) * 24ms + 90ms);
+  transition-delay: calc(var(--i, 0) * 20ms + 40ms);
 }
-.ab-sec.in .ab-ch {
+.hero-intro-layer.in .ab-ch {
   opacity: 1;
   filter: blur(0);
   transform: none;
 }
-.ab-sec.in .ab-ch:hover {
+.hero-intro-layer.in .ab-ch:hover {
   transform: translateY(-6px) scale(1.08);
   color: var(--accent-champagne);
   text-shadow: 0 8px 24px rgba(200, 184, 154, 0.45);
@@ -1657,126 +1678,128 @@ html.name-hover, html.name-hover * { cursor: url("data:image/svg+xml,%3Csvg xmln
 .ab-rv {
   opacity: 0;
   filter: blur(6px);
-  transform: translateY(26px);
+  transform: translateY(18px);
   transition:
-    opacity 0.9s ease var(--d, 0s),
-    transform 1s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s),
-    filter 0.9s ease var(--d, 0s);
+    opacity 0.8s ease var(--d, 0s),
+    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s),
+    filter 0.8s ease var(--d, 0s);
 }
-.ab-sec.in .ab-rv {
+.hero-intro-layer.in .ab-rv {
   opacity: 1;
   filter: blur(0);
   transform: none;
 }
 .ab-lead {
-  max-width: 520px;
-  margin: 0;
-  font: 400 clamp(15.5px, 1.35vw, 19px)/1.68 var(--font-sans);
+  max-width: 500px;
+  margin: 0 0 4px;
+  font: 400 clamp(14.5px, 1.2vw, 17px)/1.6 var(--font-sans);
   color: #c2c0cb;
 }
 
-/* Right stage: 3D portrait + harsh.config.js glass module */
-.ab-right { position: relative; }
-.ab-stage {
+/* Horizontal luminous conduit reaching from Intro content -> right portrait */
+.ab-link-bridge {
+  position: relative;
+  flex: 0 0 clamp(44px, 7vw, 110px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  pointer-events: none;
+  opacity: var(--intro-slide, 0);
+  transition: opacity 0.25s ease;
+}
+.ab-link-track {
   position: relative;
   width: 100%;
-  max-width: 620px;
-  height: clamp(420px, 64vh, 590px);
-  margin-left: auto;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
 }
-.ab-halo {
-  position: absolute;
-  right: 2%;
-  top: 8%;
-  width: clamp(280px, 34vw, 430px);
-  height: clamp(280px, 34vw, 430px);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(200, 184, 154, 0.26) 0%, rgba(168, 85, 247, 0.14) 42%, rgba(56, 189, 248, 0.08) 65%, transparent 76%);
-  filter: blur(18px);
-  pointer-events: none;
-  animation: abHaloPulse 5.5s ease-in-out infinite;
-}
-@keyframes abHaloPulse {
-  0%, 100% { transform: scale(0.95); opacity: 0.72; }
-  50% { transform: scale(1.08); opacity: 1; }
-}
-.ab-floor {
-  position: absolute;
-  right: 6%;
-  bottom: 4%;
-  width: 300px;
-  height: 26px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(200, 184, 154, 0.45), transparent 70%);
-  transform: scale(0);
-  opacity: 0;
-  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.35s, opacity 1s ease 0.35s;
-}
-.ab-sec.in .ab-floor { transform: scale(1); opacity: 1; }
-
-.ab-boywrap {
-  position: absolute;
-  right: -5%;
-  bottom: 0;
-  width: min(72%, 410px);
-  height: 100%;
-  filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 28px rgba(200, 184, 154, 0.18));
-  pointer-events: none;
-  z-index: 2;
-  will-change: transform, filter;
-}
-.ab-boy {
+.ab-link-beam {
   display: block;
   width: 100%;
   height: 100%;
-  -webkit-mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
+  background: linear-gradient(90deg, rgba(200, 184, 154, 0.12), rgba(200, 184, 154, 0.78), rgba(200, 184, 154, 0.12));
+  transform-origin: left center;
+  transform: scaleX(var(--intro-slide, 0));
+}
+.ab-link-pulse {
+  position: absolute;
+  top: 50%;
+  left: -24px;
+  width: 28px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #EFECE6 75%, var(--accent-champagne));
+  box-shadow: 0 0 14px rgba(200, 184, 154, 0.9);
+  transform: translateY(-50%);
+  animation: abLinkPulse 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.hero-intro-layer.card-hover .ab-link-pulse {
+  animation-duration: 0.9s;
+}
+@keyframes abLinkPulse {
+  0% { left: -28px; opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { left: calc(100% + 10px); opacity: 0; }
+}
+.ab-link-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--accent-champagne);
+  background: #08080c;
+  box-shadow: 0 0 18px rgba(200, 184, 154, 0.75);
+  transform: translate(-50%, -50%) rotate(calc(45deg + var(--intro-dwell, 0) * 180deg)) scale(calc(0.75 + var(--intro-slide, 0) * 0.3));
+  transition: box-shadow 0.3s ease;
+}
+.hero-intro-layer.card-hover .ab-link-core {
+  box-shadow: 0 0 28px rgba(239, 236, 230, 0.95), 0 0 42px rgba(200, 184, 154, 0.85);
 }
 
-/* harsh.config.js 3D floating code stage */
+/* harsh.config.js Holographic Glass Module */
 .ab-card-perspective {
-  position: absolute;
-  left: -4%;
-  bottom: 11%;
-  z-index: 3;
-  width: min(67%, 380px);
+  position: relative;
+  width: min(100%, 460px);
   perspective: 1400px;
   animation: abCardFloat 6s ease-in-out infinite;
 }
 @keyframes abCardFloat {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -10px, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
 }
 .ab-card {
   position: relative;
   overflow: hidden;
   border-radius: 18px;
-  background: linear-gradient(155deg, rgba(22, 24, 34, 0.9), rgba(10, 11, 17, 0.94));
+  background: linear-gradient(155deg, rgba(22, 24, 34, 0.9), rgba(10, 11, 17, 0.95));
   border: 1px solid rgba(200, 184, 154, 0.28);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow:
-    0 38px 90px -22px rgba(0, 0, 0, 0.9),
-    0 0 70px -30px rgba(200, 184, 154, 0.45),
+    0 34px 86px -22px rgba(0, 0, 0, 0.88),
+    0 0 68px -32px rgba(200, 184, 154, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   opacity: 0;
-  transform: rotateY(-24deg) rotateX(10deg) translate3d(-44px, 40px, 0) scale(0.88);
-  transition: opacity 0.85s ease 0.18s, transform 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.18s, box-shadow 0.4s ease;
+  transform: rotateY(-18deg) rotateX(6deg) translate3d(-24px, 16px, 0) scale(0.92);
+  transition: opacity 0.75s ease 0.08s, transform 1s cubic-bezier(0.16, 1, 0.3, 1) 0.08s, box-shadow 0.35s ease;
   will-change: transform, opacity;
 }
-.ab-sec.in .ab-card {
+.hero-intro-layer.in .ab-card {
   opacity: 1;
   transform:
-    rotateY(calc(-10deg + var(--ab-p, 0) * 14deg))
-    rotateX(calc(4deg - var(--ab-p, 0) * 4deg))
-    translate3d(0, calc((0.45 - var(--ab-p, 0)) * 26px), 0)
-    scale(calc(0.95 + var(--ab-ease, 0) * 0.05));
+    rotateY(calc(-7deg + var(--intro-dwell, 0) * 11deg))
+    rotateX(calc(2deg - var(--intro-dwell, 0) * 2deg))
+    scale(1);
 }
 .ab-card:hover {
   box-shadow:
-    0 46px 100px -20px rgba(0, 0, 0, 0.95),
-    0 0 90px -24px rgba(200, 184, 154, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    0 44px 96px -20px rgba(0, 0, 0, 0.95),
+    0 0 92px -22px rgba(200, 184, 154, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 .ab-card::before {
   content: "";
@@ -1797,7 +1820,6 @@ html.name-hover, html.name-hover * { cursor: url("data:image/svg+xml,%3Csvg xmln
   to { background-position: -150% 0; }
 }
 
-/* Interactive cursor radial spotlight + scan beam inside harsh.config.js */
 .ab-card-glow {
   position: absolute;
   inset: 0;
@@ -1868,8 +1890,8 @@ html.name-hover, html.name-hover * { cursor: url("data:image/svg+xml,%3Csvg xmln
   position: relative;
   z-index: 1;
   margin: 0;
-  padding: 18px 20px 20px;
-  min-height: 13.5em;
+  padding: 16px 20px 18px;
+  min-height: 12.6em;
   overflow: hidden;
   white-space: pre-wrap;
   word-break: break-word;
@@ -1891,57 +1913,50 @@ html.name-hover, html.name-hover * { cursor: url("data:image/svg+xml,%3Csvg xmln
   animation: roleBlink 0.9s steps(2) infinite;
 }
 
-/* Tablet & Mobile responsive layout */
-@media (max-width: 1024px) {
-  .ab-sec.ab-track { height: auto; }
-  .ab-pin {
-    position: relative;
-    height: auto;
-    overflow: hidden;
-    padding: 64px clamp(20px, 5vw, 48px) 84px;
+/* Tablet & Mobile layout inside unified Hero-to-Intro stage */
+@media (max-width: 960px) {
+  .hero-intro-layer {
+    align-items: flex-start;
+    padding: clamp(20px, 4vh, 36px) clamp(18px, 4.5vw, 36px) 84px;
   }
-  .ab-wrap {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-  .ab-left { transform: none; }
-  .ab-stage {
-    height: auto;
-    max-width: 540px;
-    margin: 0 auto;
-    display: flex;
+  .ab-slide-inner {
     flex-direction: column;
-    gap: 18px;
+    align-items: flex-start;
   }
-  .ab-card-perspective {
-    position: relative;
-    left: auto;
-    bottom: auto;
+  .ab-intro-col {
     width: 100%;
+    gap: 12px;
+  }
+  .ab-title {
+    width: 60%;
+    font-size: clamp(1.55rem, 6.4vw, 2.5rem);
+  }
+  .ab-lead {
+    width: 58%;
+    font-size: clamp(12.5px, 3.2vw, 15px);
+    line-height: 1.5;
+  }
+  .ab-link-bridge { display: none; }
+  .ab-card-perspective {
+    width: 100%;
+    max-width: 460px;
+    margin-top: clamp(8px, 2.5vh, 22px);
     animation: none;
   }
-  .ab-sec.in .ab-card { transform: none; }
-  .ab-boywrap {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    width: 100%;
-    height: clamp(310px, 46vh, 420px);
-    margin: 0 auto;
+  .hero-intro-layer.in .ab-card { transform: none; }
+  .ab-code {
+    font-size: 10.5px;
+    line-height: 1.58;
+    padding: 13px 15px;
+    min-height: 11.4em;
   }
-  .ab-floor { display: none; }
-}
-
-@media (max-width: 680px) {
-  .ab-pin { padding: 48px 18px 68px; }
-  .ab-title { font-size: clamp(2.05rem, 8.5vw, 2.8rem); }
-  .ab-code { font-size: 11px; padding: 15px 16px; min-height: 12.5em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ab-ch, .ab-rv, .ab-card, .ab-floor { transition: none !important; }
-  .ab-card::before, .ab-card-scan, .ab-card-perspective, .ab-orbit-b, .ab-orbit-c, .ab-halo, .ab-card-live, .ab-caret { animation: none !important; }
+  .ab-ch, .ab-rv, .ab-card { transition: none !important; }
+  .ab-card::before, .ab-card-scan, .ab-card-perspective, .ab-orbit-b, .ab-orbit-c, .ab-card-live, .ab-caret, .ab-link-pulse { animation: none !important; }
   .ab-ch, .ab-rv, .ab-card { opacity: 1 !important; filter: none !important; transform: none !important; }
+  .ab-intro-col { transform: none !important; opacity: 1 !important; }
 }
 
 /* ==========================================================================
