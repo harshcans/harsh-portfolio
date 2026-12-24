@@ -299,9 +299,12 @@
     ['Projects', 'Amazon-v5', function () { link('https://amazon-v5.vercel.app'); }],
     ['Projects', 'LeetCode Progress Explorer', function () { link('https://leetcode-track-progress.vercel.app'); }],
     ['Projects', 'Event Management API', function () { link('https://github.com/harshcans/Event-Management'); }],
-    ['Actions', 'Copy email', copyEmail],
-    ['Actions', 'Open GitHub', function () { link('https://github.com/harshcans'); }],
-    ['Actions', 'Open LinkedIn', function () { link('https://www.linkedin.com/in/harshcans'); }],
+    ['Actions', 'Hire Me — Email, Links & PDF', function () { if (window.__openHireModal) window.__openHireModal(); }],
+    ['Actions', 'Download Project Portfolio PDF', function () { link('Harsh_Singh_Project_Portfolio.pdf'); }],
+    ['Actions', 'Open Gmail to harshcans@gmail.com', function () { link('https://mail.google.com/mail/?view=cm&fs=1&to=harshcans@gmail.com&su=Portfolio%20Inquiry'); }],
+    ['Actions', 'Copy email (harshcans@gmail.com)', copyEmail],
+    ['Actions', 'Open GitHub (@harshcans)', function () { link('https://github.com/harshcans'); }],
+    ['Actions', 'Open LinkedIn (/in/harshcans)', function () { link('https://www.linkedin.com/in/harshcans'); }],
     ['Actions', 'Replay intro', function () { var b = document.getElementById('replay-intro-btn'); if (b) b.click(); }]
   ];
   var shown = [], sel = 0, last = null;
@@ -446,7 +449,7 @@
   var root = document.getElementById('music'), btn = document.getElementById('music-toggle'), nextBtn = document.getElementById('music-next'),
       vol = document.getElementById('music-vol'), title = document.getElementById('music-title'), sub = document.getElementById('music-sub'),
       bars = root.querySelectorAll('.music-eq i'), track = document.getElementById('hero-track');
-  window.__musicShow = function () { root.classList.add('show'); var d = document.getElementById('dock'); if (d) d.classList.add('show'); };
+  window.__musicShow = function () { root.classList.add('show'); var d = document.getElementById('dock'); if (d) d.classList.add('show'); var hf = document.getElementById('hire-fab'); if (hf) hf.classList.add('show'); };
   setTimeout(window.__musicShow, 7000);
   if (!AC) { root.style.display = 'none'; return; }
   var P = [
@@ -1847,52 +1850,52 @@
 (function() {
   'use strict';
 
-  /* ── 1. Custom Cursor ─────────────────────────────────────── */
+  /* ── 1. Custom Cursor (only run if legacy cursor DOM elements exist) ── */
   var dot   = document.getElementById('cursor-dot');
   var ring  = document.getElementById('cursor-ring');
   var trail = document.getElementById('cursor-trail');
 
-  var mx = window.innerWidth / 2;
-  var my = window.innerHeight / 2;
-  var rx = mx, ry = my;
-  var tx = mx, ty = my;
+  if (dot && ring && trail) {
+    var mx = window.innerWidth / 2;
+    var my = window.innerHeight / 2;
+    var rx = mx, ry = my;
+    var tx = mx, ty = my;
 
-  document.addEventListener('mousemove', function(e) {
-    mx = e.clientX; my = e.clientY;
-    dot.style.left   = mx + 'px';
-    dot.style.top    = my + 'px';
-  });
+    document.addEventListener('mousemove', function(e) {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left   = mx + 'px';
+      dot.style.top    = my + 'px';
+    });
 
-  document.addEventListener('mousedown', function() {
-    document.body.classList.add('cursor-click');
-  });
-  document.addEventListener('mouseup', function() {
-    document.body.classList.remove('cursor-click');
-  });
+    document.addEventListener('mousedown', function() {
+      document.body.classList.add('cursor-click');
+    });
+    document.addEventListener('mouseup', function() {
+      document.body.classList.remove('cursor-click');
+    });
 
-  // Hoverable elements trigger enlarged ring
-  var hoverEls = 'a, button, [role="button"], input, textarea, select, .magnetic, [data-hover]';
-  document.addEventListener('mouseover', function(e) {
-    if (e.target.closest(hoverEls)) document.body.classList.add('cursor-hover');
-  });
-  document.addEventListener('mouseout', function(e) {
-    if (e.target.closest(hoverEls)) document.body.classList.remove('cursor-hover');
-  });
+    var hoverEls = 'a, button, [role="button"], input, textarea, select, .magnetic, [data-hover]';
+    document.addEventListener('mouseover', function(e) {
+      if (e.target && e.target.closest && e.target.closest(hoverEls)) document.body.classList.add('cursor-hover');
+    });
+    document.addEventListener('mouseout', function(e) {
+      if (e.target && e.target.closest && e.target.closest(hoverEls)) document.body.classList.remove('cursor-hover');
+    });
 
-  // Smooth ring lag
-  function animateCursor() {
-    rx += (mx - rx) * 0.12;
-    ry += (my - ry) * 0.12;
-    tx += (mx - tx) * 0.06;
-    ty += (my - ty) * 0.06;
+    function animateCursor() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      tx += (mx - tx) * 0.06;
+      ty += (my - ty) * 0.06;
 
-    ring.style.left  = rx + 'px';
-    ring.style.top   = ry + 'px';
-    trail.style.left = tx + 'px';
-    trail.style.top  = ty + 'px';
-    requestAnimationFrame(animateCursor);
+      ring.style.left  = rx + 'px';
+      ring.style.top   = ry + 'px';
+      trail.style.left = tx + 'px';
+      trail.style.top  = ty + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
   }
-  animateCursor();
 
   /* ── 2. Scroll Reveal ─────────────────────────────────────── */
   var revealEls = document.querySelectorAll('.reveal');
@@ -1979,7 +1982,7 @@
     var target = document.querySelector(
       '[class*="hero"] [class*="sub"], [class*="hero"] p, [class*="tagline"]'
     );
-    if (!target) return;
+    if (!target || target.id === 'hero-role' || target.querySelector('#hero-role-text')) return;
     var phrases = [
       'Full-Stack Developer',
       'React & Node.js Engineer',
@@ -2223,4 +2226,197 @@
       document.fonts.addEventListener('loadingdone', fitFooterWatermark);
     }
   }
+})();
+
+/* ==========================================================================
+   HIRE ME HUB CONTROLLER (Direct Links + Live Gmail/Mailto Sync + Light-Dismiss)
+   ========================================================================== */
+(function () {
+  var dialog = document.getElementById('hire-modal');
+  var hireFab = document.getElementById('hire-fab');
+  if (!dialog) return;
+  var hasNativeShowModal = typeof dialog.showModal === 'function';
+
+  var EMAIL = 'harshcans@gmail.com';
+  var closeBtn = document.getElementById('hire-close');
+  var nameInput = document.getElementById('hire-name');
+  var msgInput = document.getElementById('hire-msg');
+  var copyBtn = document.getElementById('hire-copy-btn');
+  var copySub = document.getElementById('hire-copy-sub');
+  var copyDraftBtn = document.getElementById('hire-copy-draft-btn');
+  var footerCopyBtn = document.getElementById('footer-copy-email');
+  var gmailCard = document.getElementById('hire-gmail-link');
+  var gmailCta = document.getElementById('hire-gmail-cta');
+  var mailtoCard = document.getElementById('hire-mailto-link');
+  var toast = document.getElementById('cmdk-toast');
+  var topicBtns = [].slice.call(dialog.querySelectorAll('.hire-topic'));
+  var selectedTopic = 'Full-Time Role';
+
+  function showToast(txt) {
+    if (!toast) return;
+    toast.textContent = txt;
+    toast.hidden = false;
+    setTimeout(function () { toast.hidden = true; }, 2200);
+  }
+
+  function writeClipboard(text, onDone) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (onDone) onDone(true);
+      }, function () {
+        fallbackCopy(text, onDone);
+      });
+    } else {
+      fallbackCopy(text, onDone);
+    }
+  }
+
+  function fallbackCopy(text, onDone) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-999px;left:-999px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      if (onDone) onDone(ok);
+    } catch (err) {
+      if (onDone) onDone(false);
+    }
+  }
+
+  function buildPayload() {
+    var sender = nameInput ? nameInput.value.trim() : '';
+    var notes = msgInput ? msgInput.value.trim() : '';
+    var subject = '[' + selectedTopic + '] Hiring Inquiry — Harsh Singh' + (sender ? ' (from ' + sender + ')' : '');
+    var bodyLines = [
+      'Hi Harsh,',
+      '',
+      'Topic: ' + selectedTopic
+    ];
+    if (sender) bodyLines.push('From: ' + sender);
+    bodyLines.push('');
+    bodyLines.push(notes || 'I reviewed your portfolio (@harshcans) and would like to connect regarding an opportunity.');
+    var body = bodyLines.join('\n');
+    return {
+      subject: subject,
+      body: body,
+      gmailUrl: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(EMAIL) + '&su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body),
+      mailtoUrl: 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)
+    };
+  }
+
+  function syncMailLinks() {
+    var p = buildPayload();
+    if (gmailCard) gmailCard.href = p.gmailUrl;
+    if (gmailCta) gmailCta.href = p.gmailUrl;
+    if (mailtoCard) mailtoCard.href = p.mailtoUrl;
+  }
+
+  function copyAddress() {
+    writeClipboard(EMAIL, function (ok) {
+      if (ok) {
+        showToast('Copied ' + EMAIL);
+        if (copySub) {
+          copySub.textContent = '✓ Copied to clipboard!';
+          setTimeout(function () { copySub.textContent = EMAIL; }, 2200);
+        }
+      } else {
+        window.location.href = 'mailto:' + EMAIL;
+      }
+    });
+  }
+
+  function copyInquiryDraft() {
+    var p = buildPayload();
+    var fullText = 'To: ' + EMAIL + '\nSubject: ' + p.subject + '\n\n' + p.body;
+    writeClipboard(fullText, function (ok) {
+      if (ok) {
+        showToast('Copied email address & draft');
+        if (copyDraftBtn) {
+          copyDraftBtn.textContent = '✓ Copied Draft!';
+          setTimeout(function () { copyDraftBtn.textContent = 'Copy Email + Draft'; }, 2200);
+        }
+      } else {
+        window.location.href = p.mailtoUrl;
+      }
+    });
+  }
+
+  if (hireFab) {
+    hireFab.classList.add('show');
+  }
+
+  function closeHireModal() {
+    dialog.classList.remove('is-fallback-open');
+    if (hasNativeShowModal && dialog.open) {
+      dialog.close();
+    } else {
+      dialog.removeAttribute('open');
+      dialog.returnValue = '';
+    }
+  }
+
+  function openHireModal() {
+    dialog.removeAttribute('data-closing');
+    syncMailLinks();
+    if (hasNativeShowModal) {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+      dialog.classList.add('is-fallback-open');
+    }
+  }
+
+  window.__openHireModal = openHireModal;
+
+  /* Delegated click handler so any Hire Me button works regardless of child span/icon */
+  document.addEventListener('click', function (e) {
+    var trigger = e.target && e.target.closest ? e.target.closest('[data-open-hire]') : null;
+    if (!trigger) return;
+    e.preventDefault();
+    openHireModal();
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeHireModal);
+
+  dialog.addEventListener('close', function () {
+    dialog.classList.remove('is-fallback-open');
+    dialog.returnValue = '';
+  });
+
+  /* Light-dismiss fallback for browsers without native dialog closedby="any" */
+  if (!window.HTMLDialogElement || !('closedBy' in HTMLDialogElement.prototype)) {
+    var pressedOutside = false;
+    function isOutside(e) {
+      var r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    }
+    dialog.addEventListener('pointerdown', function (e) {
+      pressedOutside = isOutside(e);
+    });
+    dialog.addEventListener('pointerup', function (e) {
+      if (pressedOutside && isOutside(e)) closeHireModal();
+      pressedOutside = false;
+    });
+  }
+
+  topicBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      topicBtns.forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      selectedTopic = btn.getAttribute('data-topic') || 'Inquiry';
+      syncMailLinks();
+    });
+  });
+
+  if (nameInput) nameInput.addEventListener('input', syncMailLinks);
+  if (msgInput) msgInput.addEventListener('input', syncMailLinks);
+  if (copyBtn) copyBtn.addEventListener('click', copyAddress);
+  if (copyDraftBtn) copyDraftBtn.addEventListener('click', copyInquiryDraft);
+  if (footerCopyBtn) footerCopyBtn.addEventListener('click', copyAddress);
+
+  syncMailLinks();
 })();
