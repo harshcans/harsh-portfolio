@@ -1014,11 +1014,19 @@
       pip.classList.toggle('active', idx === i);
     });
 
-    // Bottom progress numbers
+    // Bottom progress numbers & mobile progress fill sync
     cnt.textContent = p.num;
     prog.classList.toggle('end', i === N - 1);
+    if (fill && window.innerWidth <= 1080) {
+      fill.style.transform = 'scaleX(' + ((i + 1) / N).toFixed(3) + ')';
+    }
 
     updateProjectPanes(i);
+
+    if (window.HarshMotion && spotMetrics) {
+      window.HarshMotion.stagger(spotMetrics.querySelectorAll('.pj-metric-card'), 55);
+      if (tagsList) window.HarshMotion.stagger(tagsList.querySelectorAll('span'), 40);
+    }
   }
 
   function updateScroll() {
@@ -1054,6 +1062,28 @@
 
   dotPips.forEach(function (pip, idx) {
     pip.addEventListener('click', function () { navigateTo(idx); });
+  });
+
+  // Mobile/tablet touch swipe left/right between projects on spotlight & browser stage
+  var swipeTargets = [document.getElementById('pj-spotlight-card'), document.getElementById('pj-window')];
+  var swX = 0, swY = 0, swIgnore = false;
+  swipeTargets.forEach(function (el) {
+    if (!el) return;
+    el.addEventListener('touchstart', function (e) {
+      if (window.innerWidth > 1080 || !e.touches || !e.touches[0]) return;
+      swIgnore = Boolean(e.target.closest && e.target.closest('.pj-tree-box, .sim-chat-quick, .sim-api-body, input, button, a'));
+      swX = e.touches[0].clientX;
+      swY = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      if (swIgnore || window.innerWidth > 1080 || !e.changedTouches || !e.changedTouches[0]) return;
+      var dx = e.changedTouches[0].clientX - swX;
+      var dy = e.changedTouches[0].clientY - swY;
+      if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) navigateTo(active < N - 1 ? active + 1 : 0);
+        else navigateTo(active > 0 ? active - 1 : N - 1);
+      }
+    }, { passive: true });
   });
 
   // View Mode Toggle (Simulator vs Architecture & Structure)
@@ -1924,19 +1954,21 @@
 
   /* ── 4. Magnetic Buttons ──────────────────────────────────── */
   function initMagnetic() {
-    var magnets = document.querySelectorAll('button, .btn, a[href^="#"]');
+    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (rm) return;
+    var magnets = document.querySelectorAll('.footer-pill-btn, .footer-action-link, .pj-btn-live, .pj-btn-code, #replay-intro-btn');
     magnets.forEach(function(el) {
       el.classList.add('magnetic');
       el.addEventListener('mousemove', function(e) {
         var r = el.getBoundingClientRect();
         var cx = r.left + r.width / 2;
         var cy = r.top + r.height / 2;
-        var dx = (e.clientX - cx) * 0.28;
-        var dy = (e.clientY - cy) * 0.28;
-        el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        var dx = (e.clientX - cx) * 0.22;
+        var dy = (e.clientY - cy) * 0.22;
+        el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0)';
       });
       el.addEventListener('mouseleave', function() {
-        el.style.transform = 'translate(0,0)';
+        el.style.transform = 'translate3d(0,0,0)';
       });
     });
   }
@@ -2071,17 +2103,124 @@
   }
   initGlitch();
 
-  /* ── 10. Page load progress bar ──────────────────────────── */
-  var progressBar = document.createElement('div');
-  progressBar.style.cssText = 'position:fixed;top:0;left:0;height:2px;width:0%;background:linear-gradient(90deg,var(--accent-champagne),rgba(200,184,154,0.4));z-index:999999;transition:width 0.3s ease;pointer-events:none;box-shadow:0 0 8px rgba(200,184,154,0.5);';
-  document.body.appendChild(progressBar);
+  console.log('[AdvancedFeatures] ✓ Cursor ✓ Tilt ✓ Magnetic ✓ Reveal ✓ Typewriter ✓ Counter ✓ Parallax ✓ Spotlight ✓ Glitch');
+})();
 
-  window.addEventListener('scroll', function() {
-    var scrollTop = window.scrollY;
-    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = docHeight > 0 ? (scrollTop / docHeight * 100) : 0;
-    progressBar.style.width = pct + '%';
-  }, { passive: true });
+/* ==========================================================================
+   HARSH MOTION KIT (WAAPI Stagger, Ola Damped Smoothing & SVG Draw-On)
+   ========================================================================== */
+(function () {
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  console.log('[AdvancedFeatures] ✓ Cursor ✓ Tilt ✓ Magnetic ✓ Reveal ✓ Typewriter ✓ Counter ✓ Parallax ✓ Spotlight ✓ Glitch ✓ ProgressBar');
+  function stagger(els, stepMs) {
+    if (rm || !els || !els.length || typeof els[0].animate !== 'function') return;
+    var step = stepMs || 50;
+    for (var i = 0; i < els.length; i++) {
+      els[i].animate(
+        [
+          { opacity: 0.25, transform: 'translate3d(0, 10px, 0) scale(0.95)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+        ],
+        {
+          duration: 380,
+          delay: i * step,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          fill: 'both'
+        }
+      );
+    }
+  }
+
+  function createOla(initial, damping) {
+    var cur = initial || 0, target = initial || 0, vel = 0;
+    var k = damping || 0.14;
+    return {
+      set: function (v) { target = v; },
+      step: function () {
+        vel = vel * 0.72 + (target - cur) * k;
+        cur += vel;
+        return cur;
+      },
+      get: function () { return cur; }
+    };
+  }
+
+  window.HarshMotion = { stagger: stagger, createOla: createOla };
+
+  /* Populate --sibling-index fallback only when CSS sibling-index() is unsupported */
+  var supportsSiblingIndex = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-delay: calc(sibling-index() * 0.1s)');
+  if (!supportsSiblingIndex) {
+    document.querySelectorAll('.stack-list, .footer-links-stack').forEach(function (parent) {
+      [].slice.call(parent.children).forEach(function (child, idx) {
+        child.style.setProperty('--sibling-index', idx + 1);
+      });
+    });
+  }
+
+  /* Trigger sibling stagger reveals and SVG stroke draw-on */
+  var animTargets = document.querySelectorAll('.stack-list, .footer-links-stack, .footer-sig-line');
+  if (rm || !('IntersectionObserver' in window)) {
+    animTargets.forEach(function (el) {
+      if (el.classList.contains('footer-sig-line')) el.classList.add('is-drawn');
+      else el.classList.add('stagger-in');
+    });
+    return;
+  }
+
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var el = entry.target;
+      if (el.classList.contains('footer-sig-line')) el.classList.add('is-drawn');
+      else el.classList.add('stagger-in');
+      obs.unobserve(el);
+    });
+  }, { threshold: 0.18 });
+
+  animTargets.forEach(function (el) { obs.observe(el); });
+})();
+
+/* Fit bottom footer mega watermark cleanly across full container width on every viewport */
+(function () {
+  var box = document.querySelector('.footer-mega-watermark');
+  var span = box && box.querySelector('.footer-mega-text');
+  if (!box || !span) return;
+
+  function fitFooterWatermark() {
+    span.style.fontSize = '';
+    span.style.transform = '';
+    var avail = box.clientWidth - 16;
+    if (avail <= 40) return;
+
+    var textW = span.getBoundingClientRect().width;
+    if (textW <= 0) return;
+
+    var curSize = parseFloat(getComputedStyle(span).fontSize) || 48;
+    var fontReady = !document.fonts || !document.fonts.check || document.fonts.check('800 48px Syne');
+
+    if (fontReady || textW > avail) {
+      var targetW = avail * 0.96;
+      var fitted = Math.max(20, Math.min(190, curSize * (targetW / textW)));
+      span.style.fontSize = fitted.toFixed(1) + 'px';
+      textW = span.getBoundingClientRect().width;
+    }
+
+    if (textW > avail) {
+      span.style.transform = 'scale(' + ((avail * 0.98) / textW).toFixed(4) + ')';
+    }
+  }
+
+  fitFooterWatermark();
+  window.addEventListener('resize', fitFooterWatermark);
+  window.addEventListener('load', fitFooterWatermark);
+  setTimeout(fitFooterWatermark, 400);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(fitFooterWatermark).observe(box);
+  }
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(fitFooterWatermark);
+    if (document.fonts.addEventListener) {
+      document.fonts.addEventListener('loadingdone', fitFooterWatermark);
+    }
+  }
 })();
